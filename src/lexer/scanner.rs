@@ -322,6 +322,10 @@ impl<'a> Scanner<'a> {
                     indent += 4; // Treat tabs as 4 spaces
                     self.advance();
                 }
+                '\r' => {
+                    // CRLF line ending: not indentation and not code
+                    self.advance();
+                }
                 '\n' => {
                     // Blank line, skip it
                     self.advance();
@@ -1307,6 +1311,14 @@ mod tests {
         let source = "f foo\n    x = 1\n    y = 2";
         let tokens = scan(source);
         assert!(tokens.contains(&TokenKind::Indent));
+    }
+
+    #[test]
+    fn test_crlf_matches_lf() {
+        // Blank, whitespace-only and comment lines inside an indented block
+        let lf = "f foo\n    x = 1\n\n    \n# note\n\n    y = 2\n\nz = 3\n";
+        let crlf = lf.replace('\n', "\r\n");
+        assert_eq!(scan(&crlf), scan(lf));
     }
 
     #[test]
